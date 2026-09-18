@@ -14,7 +14,7 @@ Verbinde dich mit deiner Datenbank:
 import { createClient } from 'zerodb-client';
 
 // Ersetze die URL mit deiner Cloudflare-Domain oder localhost
-const db = createClient('[https://deine-cloudflare-domain.com/api](https://deine-cloudflare-domain.com/api)', 'zd_anon_dein_key');
+const db = createClient('[https://deine-cloudflare-domain.com/api]', 'zd_anon_dein_key');
 ```
 
 ---
