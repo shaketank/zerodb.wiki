@@ -17,4 +17,4 @@ ZeroDB besteht aus drei Komponenten:
 ### Windows
 Führe diesen Befehl als Administrator in der PowerShell aus:
 ```powershell
-irm [https://raw.githubusercontent.com/shaketank/zerodb/main/install.ps1](https://raw.githubusercontent.com/shaketank/zerodb/main/install.ps1) | iex
+irm https://raw.githubusercontent.com/shaketank/zerodb/main/install.ps1 | iex
