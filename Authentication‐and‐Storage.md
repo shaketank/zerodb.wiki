@@ -23,3 +23,34 @@ Authorization: Bearer zd_anon_yourkey
 Content-Type: image/jpeg
 
 [Binary Data]
+```
+*Note: If the bucket `avatars` does not exist, the engine will dynamically create it on the disk.*
+
+---
+
+# 🔐 Authentifizierung & Storage (Deutsch)
+
+ZeroDB sichert deine Daten durch eine strikte **Key-Based Role-Level Security (RLS)** Architektur und bietet native Endpunkte für die Registrierung von Endnutzern und das Hochladen von Binärdateien.
+
+## 🔑 Sicherheitsrollen
+- **Secret Admin Key (`zd_admin_...`)**: Wird beim ersten Start generiert. Erlaubt vollen Lese-/Schreibzugriff und das Löschen von Tabellen. Darf das Backend/den Server niemals verlassen.
+- **Public Anon Key (`zd_anon_...`)**: Sicher für die Nutzung im Frontend (React, Flutter). Erlaubt das Einfügen und Abfragen von Daten, blockiert aber destruktive Aktionen (z.B. Tabellen löschen) und schützt Systemtabellen wie `_system_users`.
+
+## 📱 Mobile Device Provisioning (QR)
+Für Mobile-Entwickler (z.B. Flutter/Dart) bietet das ZeroDB Studio eine **Device Pairing** Funktion.
+1. Öffne im Studio den Reiter "API & Configs".
+2. Klicke auf **Device Pairing (QR)**.
+3. Scanne den Code mit deiner App. Der Code liefert ein JSON `{ "url": "...", "key": "zd_anon_..." }`, mit dem sich deine App automatisch konfiguriert. Kein Hardcoding von IPs mehr!
+
+## 📦 Storage Buckets
+ZeroDB trennt Binärdateien (Bilder, PDFs) strikt von den NoSQL-Daten, damit das Write-Ahead Log extrem schnell bleibt.
+
+**Datei via REST hochladen:**
+```http
+POST /api/storage/avatars/user123.jpg
+Authorization: Bearer zd_anon_yourkey
+Content-Type: image/jpeg
+
+[Binäre Bilddaten]
+```
+*Hinweis: Wenn der Bucket `avatars` nicht existiert, wird er vom System in Millisekunden auf der Festplatte erstellt.*
