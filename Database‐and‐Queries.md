@@ -1,79 +1,116 @@
-# 💾 Database & Queries
+# ⚡ Database Engine & Queries
+*(Scroll down for German / Auf Deutsch unten)*
 
-ZeroDB nutzt ein schemaloses NoSQL-Design. Du musst keine Tabellen vorher anlegen. Sobald du ein Dokument in eine neue Collection (z. B. `kunden`) speicherst, wird diese automatisch erstellt.
+ZeroDB is **schema-less**. You do not need to create tables or define schemas beforehand. The engine creates everything dynamically the moment it receives your first JSON payload.
 
-## 🔌 Initialisierung (SDK)
+## 📝 Inserting Data (CRUD)
+Send a standard POST request to create or update a document. If the collection does not exist, ZeroDB creates it instantly.
 
-Installiere zuerst das NPM-Package in deinem Projekt:
-```bash
-npm install zerodb-client
-```
-
-Verbinde dich mit deiner Datenbank:
+**JavaScript Example:**
 ```javascript
-import { createClient } from 'zerodb-client';
-
-// Ersetze die URL mit deiner Cloudflare-Domain oder localhost
-const db = createClient('[https://deine-cloudflare-domain.com/api]', 'zd_anon_dein_key');
-```
-
----
-
-## 📝 CRUD Operationen
-
-### 1. Dokument erstellen oder überschreiben (`insert`)
-```javascript
-await db.collection('orders').insert('ord_123', {
-    item: 'Gaming Laptop RTX 4090',
-    price: 2999,
-    status: 'pending'
+const response = await fetch('http://YOUR_SERVER:8085/api/doc/projects/proj_01', {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Bearer zd_anon_...',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    title: 'New Architecture',
+    status: 'Active',
+    timestamp: Date.now()
+  })
 });
 ```
 
-### 2. Partielles Update (`update`)
-Wenn du nur bestimmte Felder ändern willst, ohne das restliche Dokument zu löschen:
-```javascript
-await db.collection('orders').update('ord_123', {
-    status: 'shipped' // Nur der Status ändert sich, 'item' und 'price' bleiben erhalten
-});
+## 🔍 Advanced Querying
+ZeroDB supports powerful engine-level querying, including pagination and sorting.
+
+**Flutter/Dart Example:**
+```dart
+final response = await http.post(
+  Uri.parse('http://YOUR_SERVER:8085/api/query'),
+  headers: { 'Authorization': 'Bearer zd_anon_...', 'Content-Type': 'application/json' },
+  body: jsonEncode({
+    "collection": "projects",
+    "field": "status",
+    "operator": "==",
+    "value": "Active",
+    "sort_by": "timestamp",
+    "sort_dir": "desc",
+    "limit": 10
+  })
+);
 ```
 
-### 3. Dokument abrufen (`get`) und löschen (`delete`)
-```javascript
-// Abrufen
-const order = await db.collection('orders').get('ord_123');
-console.log(order.data);
+## 🟢 Realtime WebSockets & Webhooks
+Modern apps require live updates. Connect to the WebSocket endpoint to receive instant notifications when documents are inserted or deleted.
 
-// Löschen
-await db.collection('orders').delete('ord_123');
+```javascript
+const ws = new WebSocket('ws://YOUR_SERVER:8085/api/realtime?token=zd_anon_...');
+
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  console.log(`Live Event: ${data.event} occurred in collection: ${data.collection}`);
+  // Example Output: Live Event: INSERT occurred in collection: projects
+};
 ```
+Alternatively, configure **Webhooks** in the ZeroDB Studio to make the engine automatically POST payloads to external services (like Discord Bots or Email Servers) whenever a database change occurs.
 
 ---
 
-## 🔍 Advanced Queries (Suchen & Filtern)
-ZeroDB verarbeitet komplexe Suchanfragen direkt auf dem Rust-Server. Du kannst Bedingungen aneinanderreihen:
+# ⚡ Database Engine & Queries (Deutsch)
 
+ZeroDB ist **schema-less** (schemalos). Du musst keine Tabellen anlegen oder Datentypen definieren. Die Engine erstellt die Datenbankstruktur dynamisch in dem Moment, in dem das erste JSON-Dokument ankommt.
+
+## 📝 Daten speichern (CRUD)
+Sende einen simplen POST-Request, um Dokumente zu erstellen oder zu aktualisieren. Existiert die Collection noch nicht, wird sie von ZeroDB sofort erstellt.
+
+**JavaScript Beispiel:**
 ```javascript
-const results = await db.collection('orders').query()
-    .where('status', '==', 'shipped')
-    .where('price', '>', 1000)
-    .orderBy('price', 'desc')
-    .limit(5)
-    .execute();
-
-console.log(`Gefunden: ${results.matches} Dokumente`);
-```
-*Unterstützte Operatoren: `==`, `!=`, `<`, `<=`, `>`, `>=`, `contains`*
-
----
-
-## ⚡ Realtime WebSockets
-Verwandle deine statische App in eine Live-Anwendung. Abonniere den kompletten Datenstrom deiner Datenbank mit einem einzigen Befehl:
-
-```javascript
-db.subscribe((event) => {
-    if (event.collection === 'orders' && event.event === 'INSERT') {
-        console.log('Neue Bestellung reingekommen! ID:', event.id);
-    }
+const response = await fetch('http://DEIN_SERVER:8085/api/doc/projects/proj_01', {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Bearer zd_anon_...',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    title: 'Neue Architektur',
+    status: 'Aktiv',
+    timestamp: Date.now()
+  })
 });
 ```
+
+## 🔍 Advanced Querying
+Nutze komplexe Engine-Level Abfragen inklusive serverseitiger Paginierung und Sortierung.
+
+**Flutter/Dart Beispiel:**
+```dart
+final response = await http.post(
+  Uri.parse('http://DEIN_SERVER:8085/api/query'),
+  headers: { 'Authorization': 'Bearer zd_anon_...', 'Content-Type': 'application/json' },
+  body: jsonEncode({
+    "collection": "projects",
+    "field": "status",
+    "operator": "==",
+    "value": "Aktiv",
+    "sort_by": "timestamp",
+    "sort_dir": "desc",
+    "limit": 10
+  })
+);
+```
+
+## 🟢 Realtime WebSockets & Webhooks
+Moderne Apps brauchen Live-Updates. Verbinde dein Frontend mit dem integrierten WebSocket-Server und reagiere in Echtzeit auf Datenbankänderungen.
+
+```javascript
+const ws = new WebSocket('ws://DEIN_SERVER:8085/api/realtime?token=zd_anon_...');
+
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  console.log(`Live Event: ${data.event} in Collection: ${data.collection}`);
+  // Beispiel Output: Live Event: INSERT in Collection: projects
+};
+```
+Alternativ kannst du im ZeroDB Studio **Webhooks** konfigurieren. Die Engine sendet dann bei jedem Insert/Delete vollautomatisch einen HTTP POST-Request an deine externen Server (z.B. für E-Mail Benachrichtigungen oder Discord Bots).
