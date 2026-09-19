@@ -1,53 +1,25 @@
 # 🔐 Authentication & Storage
+*(Scroll down for German / Auf Deutsch unten)*
 
-ZeroDB bringt eine voll integrierte Nutzerverwaltung und einen Dateispeicher (Storage Buckets) mit, die nahtlos in das SDK integriert sind.
+ZeroDB secures your data using a strict **Key-Based Role-Level Security (RLS)** architecture and provides native endpoints to handle user registration and binary file uploads.
 
-## 👤 Authentication (Identity)
-Du musst keine eigenen Passwörter mehr hashen. ZeroDB nutzt serverseitiges bcrypt-Hashing und generiert sichere Session-Token.
+## 🔑 Security Roles
+- **Secret Admin Key (`zd_admin_...`)**: Auto-generated on first boot. Grants full CRUD access to all tables, including system configurations. Keep this entirely on your backend/server.
+- **Public Anon Key (`zd_anon_...`)**: Safe to expose in your frontend applications (React, Flutter). Allows data insertion and querying, but strictly blocks destructive actions (like dropping collections) and denies access to `_system_users`.
 
-### Nutzer registrieren (Signup)
-```javascript
-const response = await db.auth.signup('user@app.de', 'sicheresPasswort123!');
+## 📱 Mobile Device Provisioning (QR)
+For mobile developers (e.g., Flutter/Dart), ZeroDB Studio includes a **Device Pairing** feature. 
+1. Open the "API & Configs" page in your ZeroDB Studio.
+2. Click **Device Pairing (QR)**.
+3. Scan the QR code with your mobile app. It contains a JSON payload `{ "url": "...", "key": "zd_anon_..." }` to instantly auto-configure your app's HTTP client. No hardcoding required!
 
-if (response.status === 'success') {
-    console.log('Nutzer erfolgreich erstellt! User-ID:', response.user.id);
-} else {
-    console.error('Fehler:', response.message);
-}
-```
+## 📦 Storage Buckets
+ZeroDB automatically isolates binary files (Images, PDFs) from NoSQL data to ensure the database log stays hyper-fast.
 
-### Nutzer einloggen (Login)
-```javascript
-const session = await db.auth.login('user@app.de', 'sicheresPasswort123!');
+**Upload a File via REST:**
+```http
+POST /api/storage/avatars/user123.jpg
+Authorization: Bearer zd_anon_yourkey
+Content-Type: image/jpeg
 
-if (session.status === 'success') {
-    console.log('Eingeloggt! Session Token:', session.session_token);
-    // Tipp: Speichere das Token im localStorage deiner App
-}
-```
-> 💡 **Tipp:** Du kannst alle registrierten Nutzer jederzeit im **ZeroDB Studio** unter dem Reiter "Identity" einsehen und verwalten.
-
----
-
-## 📦 Storage (Dateien hochladen)
-Speichere Bilder, PDFs oder Binärdaten. Dateien umgehen den WAL-Log der Datenbank für maximale Performance und werden direkt in das lokale Dateisystem (im Ordner `/storage`) geschrieben.
-
-### Datei-Upload aus dem Browser
-Erstelle ein einfaches HTML-Input:
-```html
-<input type="file" id="filePicker">
-```
-
-Und lade die Datei mit dem SDK hoch:
-```javascript
-const fileInput = document.getElementById('filePicker');
-const file = fileInput.files[0];
-
-if (file) {
-    // Lädt die Datei in den Bucket "avatars" hoch
-    const upload = await db.storage.upload('avatars', file);
-    
-    console.log('Erfolgreich hochgeladen!');
-    console.log('Die Datei ist jetzt erreichbar unter:', upload.url);
-}
-```
+[Binary Data]
