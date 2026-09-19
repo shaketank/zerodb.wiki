@@ -1,20 +1,21 @@
-# Getting Started mit ZeroDB
+# 🚀 Getting Started with ZeroDB
+*(Scroll down for German / Auf Deutsch unten)*
 
-ZeroDB ist nicht einfach nur eine weitere Datenbank. Es ist ein komplettes Backend-in-a-Box (BaaS), das nach der **"One Server = One App"** Philosophie arbeitet. 
+ZeroDB is a kompromisslos high-performance, self-hosted Document Database (BaaS) written in Rust. It embraces the strict **"One Server = One App"** philosophy, providing extreme read/write speeds by writing directly to your SSD via a custom Write-Ahead Log (WAL) engine.
 
-Anstatt Ressourcen mit hunderten anderen Nutzern in einer Cloud zu teilen, hostest du ZeroDB selbst. Die Rust-basierte Write-Ahead Log (WAL) Engine schreibt Daten direkt auf deine SSD, was zu extremen Lese- und Schreibgeschwindigkeiten führt.
+## 🏗️ Architecture & Philosophy
+ZeroDB ships as a single, compiled binary with zero external dependencies. It combines four core components:
+1. **Schema-less NoSQL Engine:** Auto-creates collections and documents on the fly.
+2. **Binary Storage:** Integrated bucket system for fast asset streaming.
+3. **Zero-Config Security:** Auto-generates cryptographic keys on first startup. No `.env` files needed.
+4. **ZeroDB Studio:** A dark-mode web management interface served directly from the binary.
 
-## Die Architektur
-ZeroDB besteht aus drei Komponenten:
-1. **Der Server (`zerodb-server`):** Das Rust-Backend, das HTTP- und WebSocket-Anfragen verarbeitet.
-2. **Das ZeroDB Studio:** Ein integriertes Dashboard (Web-UI), das automatisch unter `http://127.0.0.1:5051` erreichbar ist. Hier verwaltest du Keys, Daten und Nutzer.
-3. **Die SDKs:** Offizielle Wrapper, die du in dein Frontend einbaust (z. B. React, Vue oder Node.js). 
+## 🐧 Installation (Linux VPS)
+ZeroDB requires no Docker, no Node.js, and no Python. 
 
-> 💡 **Roadmap:** Aktuell unterstützen wir nativ JavaScript/TypeScript. Da moderne Anwendungen oft direkt für Android und iOS entwickelt werden, steht ein offizielles Dart/Flutter SDK als nächster großer Meilenstein auf dem Plan.
+**1. Download & Extract**
+Grab the latest `zerodb-linux-amd64.zip` from our Releases page and extract it on your server.
 
-## Installation des Servers
-
-### Windows
-Führe diesen Befehl als Administrator in der PowerShell aus:
-```powershell
-irm https://raw.githubusercontent.com/shaketank/zerodb/main/install.ps1 | iex
+**2. Make Executable**
+```bash
+chmod +x zerodb-server
